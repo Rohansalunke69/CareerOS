@@ -1,0 +1,72 @@
+.apps-content {
+    padding: var(--space-6);
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+}
+
+.apps-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.apps-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-5);
+    text-align: center;
+}
+
+.apps-stat-val {
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-bold);
+    color: var(--neutral-900);
+}
+
+.apps-stat-label {
+    font-size: var(--text-sm);
+    color: var(--neutral-500);
+    margin-top: var(--space-1);
+}
+
+.app-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--weight-bold);
+    font-size: var(--text-sm);
+    flex-shrink: 0;
+}
+
+.app-progress-track {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.app-progress-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--neutral-200);
+    transition: all var(--transition-fast);
+}
+
+.app-progress-dot.filled {
+    background: var(--success-500);
+}
+
+.app-progress-dot.rejected {
+    background: var(--danger-200);
+}
+
+@media (max-width: 768px) {
+    .apps-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

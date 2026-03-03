@@ -1,0 +1,730 @@
+/* === LIGHT BENTO DASHBOARD === */
+.dash {
+    padding: 24px;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+}
+
+/* === BENTO GRID === */
+.bento {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+}
+
+.b-card {
+    background: var(--neutral-0);
+    border: 1px solid var(--neutral-200);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    transition: all 0.2s ease;
+}
+
+.b-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--neutral-300);
+}
+
+/* Grid placement */
+.b-career-score {
+    grid-column: span 7;
+}
+
+.b-skills {
+    grid-column: span 5;
+}
+
+.b-market {
+    grid-column: span 3;
+}
+
+.b-salary {
+    grid-column: span 3;
+}
+
+.b-jobs {
+    grid-column: span 6;
+}
+
+.b-activity {
+    grid-column: span 4;
+}
+
+.b-actions {
+    grid-column: span 2;
+}
+
+.b-upcoming {
+    grid-column: span 8;
+}
+
+.b-streak {
+    grid-column: span 4;
+}
+
+/* === CARD HEADS === */
+.b-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.b-head-left {
+    flex: 1;
+}
+
+.b-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--neutral-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 2px;
+}
+
+.b-link {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--primary-500);
+    text-decoration: none;
+    transition: color 0.15s;
+}
+
+.b-link:hover {
+    color: var(--primary-700);
+}
+
+.b-period {
+    font-size: 11px;
+    color: var(--neutral-400);
+    padding-top: 4px;
+}
+
+/* === BIG NUMBER === */
+.b-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.b-big-number {
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--neutral-900);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.b-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.b-trend.up {
+    color: var(--success-600);
+    background: var(--success-50);
+}
+
+/* === SPARKLINE CHART === */
+.b-chart-area {
+    margin: 16px -20px 0;
+    padding: 0 20px;
+}
+
+.sparkline {
+    display: block;
+    width: 100%;
+}
+
+/* === CAREER SCORE FOOTER === */
+.b-score-footer {
+    display: flex;
+    gap: 0;
+    margin: 20px -20px -20px;
+    border-top: 1px solid var(--neutral-100);
+}
+
+.b-score-stat {
+    flex: 1;
+    text-align: center;
+    padding: 14px 12px;
+    border-right: 1px solid var(--neutral-100);
+}
+
+.b-score-stat:last-child {
+    border-right: none;
+}
+
+.b-stat-val {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--neutral-900);
+    font-variant-numeric: tabular-nums;
+}
+
+.b-stat-lbl {
+    display: block;
+    font-size: 11px;
+    color: var(--neutral-400);
+    margin-top: 2px;
+}
+
+/* === SKILL ROWS === */
+.skill-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.skill-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.skill-name {
+    font-size: 13px;
+    color: var(--neutral-700);
+    width: 90px;
+    flex-shrink: 0;
+}
+
+.skill-bar-track {
+    flex: 1;
+    height: 6px;
+    background: var(--neutral-100);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.skill-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s var(--ease-out);
+}
+
+.skill-pct {
+    font-size: 12px;
+    font-weight: 700;
+    width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.skill-missing {
+    padding: 12px;
+    background: var(--neutral-50);
+    border-radius: 10px;
+    border: 1px solid var(--neutral-100);
+}
+
+.skill-missing-label {
+    display: block;
+    font-size: 11px;
+    color: var(--neutral-500);
+    margin-bottom: 8px;
+}
+
+.skill-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.skill-chip {
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--neutral-600);
+    background: var(--neutral-0);
+    border: 1px solid var(--neutral-200);
+    border-radius: 6px;
+}
+
+/* === MARKET === */
+.market-main {
+    margin: 10px 0;
+}
+
+.market-status {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--success-600);
+    line-height: 1;
+}
+
+.market-loc {
+    font-size: 12px;
+    color: var(--neutral-500);
+    margin-top: 4px;
+    display: block;
+}
+
+.market-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 44px;
+    margin-top: 12px;
+}
+
+.m-bar {
+    flex: 1;
+    background: var(--primary-500);
+    border-radius: 2px 2px 0 0;
+    opacity: 0.6;
+    animation: barGrow 0.5s var(--ease-out) both;
+}
+
+.m-bar:nth-child(even) {
+    opacity: 0.3;
+}
+
+@keyframes barGrow {
+    from {
+        transform: scaleY(0);
+        transform-origin: bottom;
+    }
+
+    to {
+        transform: scaleY(1);
+        transform-origin: bottom;
+    }
+}
+
+/* === SALARY === */
+.salary-main {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 10px 0 14px;
+}
+
+.salary-num {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--neutral-900);
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.salary-unit {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--neutral-400);
+    margin-left: 2px;
+}
+
+.salary-range-vis {
+    margin-top: auto;
+}
+
+.salary-track {
+    height: 4px;
+    background: var(--neutral-100);
+    border-radius: 4px;
+    position: relative;
+}
+
+.salary-fill {
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 30%;
+    height: 100%;
+    background: var(--primary-500);
+    border-radius: 4px;
+}
+
+.salary-marker {
+    position: absolute;
+    top: -5px;
+    left: 55%;
+    width: 14px;
+    height: 14px;
+    background: var(--neutral-0);
+    border: 3px solid var(--primary-500);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 2px 6px rgba(79, 93, 212, 0.3);
+}
+
+.salary-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--neutral-400);
+    margin-top: 6px;
+}
+
+/* === JOB LIST === */
+.job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.job-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+.job-row:hover {
+    background: var(--neutral-50);
+}
+
+.job-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.job-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.job-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--neutral-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.job-meta {
+    display: block;
+    font-size: 11px;
+    color: var(--neutral-500);
+    margin-top: 2px;
+}
+
+.job-match-ring {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.job-match-ring svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.job-match-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--neutral-900);
+    font-variant-numeric: tabular-nums;
+}
+
+/* === ACTIVITY LOG === */
+.act-log {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.act-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--neutral-100);
+}
+
+.act-row:last-child {
+    border-bottom: none;
+}
+
+.act-icon-wrap {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--neutral-50);
+    color: var(--neutral-500);
+    flex-shrink: 0;
+}
+
+.act-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.act-action {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--neutral-800);
+    margin-right: 6px;
+}
+
+.act-detail {
+    font-size: 12px;
+    color: var(--neutral-500);
+}
+
+.act-time {
+    font-size: 11px;
+    color: var(--neutral-400);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+/* === QUICK ACTIONS === */
+.qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+.qa-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--neutral-600);
+    transition: all 0.15s ease;
+}
+
+.qa-item:hover {
+    background: var(--neutral-50);
+    color: var(--neutral-800);
+}
+
+.qa-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--neutral-50);
+    flex-shrink: 0;
+}
+
+.qa-text {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* === UPCOMING === */
+.upcoming-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.up-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.up-row:hover {
+    background: var(--neutral-50);
+}
+
+.up-row.up-urgent {
+    background: var(--primary-50);
+    border-color: var(--primary-100);
+}
+
+.up-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--neutral-50);
+    color: var(--neutral-500);
+    flex-shrink: 0;
+}
+
+.up-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.up-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--neutral-900);
+}
+
+.up-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--neutral-500);
+    margin-top: 1px;
+}
+
+.up-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.up-time {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--neutral-500);
+    font-variant-numeric: tabular-nums;
+}
+
+/* === STREAK === */
+.streak-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin: 12px 0;
+}
+
+.streak-cell {
+    aspect-ratio: 1;
+    border-radius: 3px;
+}
+
+.si-0 {
+    background: var(--neutral-100);
+}
+
+.si-1 {
+    background: rgba(79, 93, 212, 0.1);
+}
+
+.si-2 {
+    background: rgba(79, 93, 212, 0.25);
+}
+
+.si-3 {
+    background: rgba(79, 93, 212, 0.5);
+}
+
+.si-4 {
+    background: var(--primary-500);
+}
+
+.streak-cell:hover {
+    transform: scale(1.3);
+    transition: transform 0.1s ease;
+}
+
+.streak-stats {
+    text-align: center;
+}
+
+.streak-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--neutral-900);
+}
+
+.streak-lbl {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--neutral-500);
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 1200px) {
+    .b-career-score {
+        grid-column: span 12;
+    }
+
+    .b-skills {
+        grid-column: span 12;
+    }
+
+    .b-market {
+        grid-column: span 6;
+    }
+
+    .b-salary {
+        grid-column: span 6;
+    }
+
+    .b-jobs {
+        grid-column: span 12;
+    }
+
+    .b-activity {
+        grid-column: span 6;
+    }
+
+    .b-actions {
+        grid-column: span 6;
+    }
+
+    .b-upcoming {
+        grid-column: span 12;
+    }
+
+    .b-streak {
+        grid-column: span 12;
+    }
+}
+
+@media (max-width: 768px) {
+    .dash {
+        padding: 16px;
+    }
+
+    .bento {
+        grid-template-columns: 1fr;
+    }
+
+    .b-card {
+        grid-column: span 1 !important;
+    }
+
+    .b-big-number {
+        font-size: 36px;
+    }
+
+    .salary-num {
+        font-size: 24px;
+    }
+}

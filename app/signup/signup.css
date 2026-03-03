@@ -1,0 +1,42 @@
+/* Role Selector */
+.role-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+}
+
+.role-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-3);
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+    text-align: center;
+}
+
+.role-card:hover {
+    border-color: var(--primary-300);
+}
+
+.role-card.active {
+    border-color: var(--primary-500);
+    background: var(--primary-50);
+}
+
+.role-icon {
+    font-size: 24px;
+}
+
+.role-label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--neutral-800);
+}
+
+.role-desc {
+    font-size: 11px;
+    color: var(--neutral-500);
+}

@@ -1,0 +1,165 @@
+.settings-content {
+    padding: var(--space-6);
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+}
+
+.settings-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: var(--space-6);
+    align-items: start;
+}
+
+.settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.settings-nav-item {
+    padding: var(--space-2-5) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--neutral-600);
+    text-align: left;
+    transition: all var(--transition-fast);
+}
+
+.settings-nav-item:hover {
+    background: var(--neutral-100);
+    color: var(--neutral-800);
+}
+
+.settings-nav-item.active {
+    background: var(--primary-50);
+    color: var(--primary-700);
+    font-weight: var(--weight-semibold);
+}
+
+.settings-panel {
+    padding: var(--space-8);
+}
+
+.settings-avatar-section {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.settings-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.settings-input {
+    padding: var(--space-2-5) var(--space-4);
+    border: 1px solid var(--neutral-200);
+    border-radius: var(--radius-md);
+    width: 100%;
+}
+
+textarea.settings-input {
+    resize: vertical;
+}
+
+.settings-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--neutral-100);
+    font-size: var(--text-sm);
+    color: var(--neutral-700);
+}
+
+.settings-toggle-row:last-of-type {
+    border-bottom: none;
+}
+
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--neutral-300);
+    border-radius: 24px;
+    transition: 0.3s;
+}
+
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.toggle input:checked+.toggle-slider {
+    background-color: var(--primary-600);
+}
+
+.toggle input:checked+.toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.billing-plan-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-5);
+    background: var(--neutral-50);
+    border-radius: var(--radius-lg);
+}
+
+.billing-plan-name {
+    display: block;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    color: var(--neutral-900);
+}
+
+.billing-plan-price {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--neutral-500);
+    margin-top: 2px;
+}
+
+@media (max-width: 768px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .settings-row {
+        grid-template-columns: 1fr;
+    }
+}
