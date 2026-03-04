@@ -287,6 +287,48 @@ class ApiClient {
     markConversationRead(conversationId) {
         return this.patch(`/messages/conversations/${conversationId}/read`);
     }
+
+    // ── Feed ───────────────────────────────────────────
+    getFeed(limit = 20, offset = 0) {
+        return this.get(`/feed?limit=${limit}&offset=${offset}`);
+    }
+
+    createPost(content, category = 'general', postType = 'text', media = null) {
+        return this.post('/feed/posts', { content, category, post_type: postType, media });
+    }
+
+    deletePost(postId) {
+        return this.delete(`/feed/posts/${postId}`);
+    }
+
+    toggleLike(postId) {
+        return this.post(`/feed/posts/${postId}/like`);
+    }
+
+    toggleSave(postId) {
+        return this.post(`/feed/posts/${postId}/save`);
+    }
+
+    getComments(postId) {
+        return this.get(`/feed/posts/${postId}/comments`);
+    }
+
+    addComment(postId, content) {
+        return this.post(`/feed/posts/${postId}/comments`, { content });
+    }
+
+    toggleFollow(userId) {
+        return this.post(`/feed/follow/${userId}`);
+    }
+
+    // ── Profile ────────────────────────────────────────
+    getProfile(userId) {
+        return this.get(`/profile/${userId}`);
+    }
+
+    updateProfile(data) {
+        return this.patch('/auth/me', data);
+    }
 }
 
 // Singleton instance

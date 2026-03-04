@@ -60,6 +60,8 @@ def create_app() -> FastAPI:
     from app.api.mentors import router as mentors_router
     from app.api.analytics import router as analytics_router
     from app.api.messages import router as messages_router
+    from app.api.feed import router as feed_router
+    from app.api.profile import router as profile_router
 
     prefix = settings.API_PREFIX
     app.include_router(auth_router, prefix=prefix)
@@ -69,6 +71,8 @@ def create_app() -> FastAPI:
     app.include_router(mentors_router, prefix=prefix)
     app.include_router(analytics_router, prefix=prefix)
     app.include_router(messages_router, prefix=prefix)
+    app.include_router(feed_router, prefix=prefix)
+    app.include_router(profile_router, prefix=prefix)
 
     # Health check
     @app.get("/health", tags=["System"])

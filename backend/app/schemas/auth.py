@@ -36,6 +36,11 @@ class UserPublic(BaseModel):
     role: str
     avatar_url: str | None = None
     location: str | None = None
+    bio: str | None = None
+    headline: str | None = None
+    skills: list | None = None
+    experience: list | None = None
+    education: list | None = None
     years_of_experience: int = 0
     is_active: bool = True
 
@@ -48,6 +53,10 @@ class UserUpdate(BaseModel):
     phone: str | None = None
     location: str | None = None
     bio: str | None = None
+    headline: str | None = None
+    skills: list | None = None
+    experience: list | None = None
+    education: list | None = None
     years_of_experience: int | None = None
     avatar_url: str | None = None
 

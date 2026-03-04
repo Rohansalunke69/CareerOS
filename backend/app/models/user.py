@@ -7,6 +7,7 @@ import enum
 from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, DateTime, Enum, Integer, String, Text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -32,6 +33,10 @@ class User(Base):
     phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
     location: Mapped[str | None] = mapped_column(String(150), nullable=True)
     bio: Mapped[str | None] = mapped_column(Text, nullable=True)
+    headline: Mapped[str | None] = mapped_column(String(250), nullable=True)
+    skills: Mapped[dict | None] = mapped_column(JSONB, default=list, nullable=True)  # ["React", "Python", ...]
+    experience: Mapped[dict | None] = mapped_column(JSONB, default=list, nullable=True)  # [{title, company, start, end, description}]
+    education: Mapped[dict | None] = mapped_column(JSONB, default=list, nullable=True)  # [{degree, institution, year}]
     years_of_experience: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False

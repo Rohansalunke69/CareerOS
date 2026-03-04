@@ -10,6 +10,7 @@ from app.models.match import MatchHistory
 from app.models.mentor import MentorProfile, AvailabilitySlot, Booking, BookingStatus
 from app.models.analytics import CareerAnalytics
 from app.models.message import Conversation, Message
+from app.models.post import Post, PostLike, Comment, PostSave, Follow
 
 __all__ = [
     "User", "UserRole",
@@ -20,4 +21,6 @@ __all__ = [
     "MentorProfile", "AvailabilitySlot", "Booking", "BookingStatus",
     "CareerAnalytics",
     "Conversation", "Message",
+    "Post", "PostLike", "Comment", "PostSave", "Follow",
 ]
+
