@@ -27,6 +27,8 @@ export default function LoginPage() {
             const userData = raw ? JSON.parse(raw) : {};
             if (userData.role === 'recruiter') {
                 router.push('/recruiter');
+            } else if (userData.role === 'mentor') {
+                router.push('/mentor');
             } else {
                 router.push('/dashboard');
             }

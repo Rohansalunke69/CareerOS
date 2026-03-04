@@ -1,0 +1,222 @@
+/* Mentor Dashboard — uses same patterns as recruiter dashboard */
+
+.mt-dash {
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.mt-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+}
+
+.mt-stat-card {
+    background: white;
+    border: 1px solid var(--neutral-100);
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    transition: box-shadow 0.2s;
+}
+
+.mt-stat-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.mt-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mt-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mt-stat-label {
+    font-size: var(--text-xs);
+    color: var(--neutral-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: var(--weight-medium);
+}
+
+.mt-stat-value {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    color: var(--neutral-900);
+}
+
+.mt-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: var(--space-6);
+}
+
+.mt-card {
+    background: white;
+    border: 1px solid var(--neutral-100);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+}
+
+.mt-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-5);
+}
+
+.mt-card-title {
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    color: var(--neutral-800);
+}
+
+.mt-link {
+    font-size: var(--text-sm);
+    color: var(--primary-600);
+    text-decoration: none;
+    font-weight: var(--weight-medium);
+}
+
+.mt-link:hover {
+    color: var(--primary-700);
+}
+
+.mt-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mt-table th {
+    text-align: left;
+    font-size: var(--text-xs);
+    color: var(--neutral-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--neutral-100);
+}
+
+.mt-table td {
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--neutral-700);
+    border-bottom: 1px solid var(--neutral-50);
+}
+
+.mt-status-badge {
+    font-size: var(--text-xs);
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: var(--weight-medium);
+}
+
+.mt-status-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.mt-status-badge.confirmed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.mt-status-badge.completed {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.mt-status-badge.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.mt-empty {
+    text-align: center;
+    padding: var(--space-8);
+    color: var(--neutral-400);
+    font-size: var(--text-sm);
+}
+
+.mt-actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.mt-action-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: var(--neutral-700);
+    transition: background 0.15s;
+}
+
+.mt-action-item:hover {
+    background: var(--neutral-50);
+}
+
+.mt-action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mt-action-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.mt-action-label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--neutral-800);
+}
+
+.mt-action-desc {
+    font-size: var(--text-xs);
+    color: var(--neutral-500);
+}
+
+/* Sessions page */
+.mt-sessions-content {
+    padding: var(--space-6);
+}
+
+.mt-sessions-card {
+    background: white;
+    border: 1px solid var(--neutral-100);
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+}
+
+@media (max-width: 768px) {
+    .mt-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mt-grid {
+        grid-template-columns: 1fr;
+    }
+}

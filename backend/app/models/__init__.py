@@ -9,6 +9,7 @@ from app.models.application import Application, ApplicationStatus, ApplicationEv
 from app.models.match import MatchHistory
 from app.models.mentor import MentorProfile, AvailabilitySlot, Booking, BookingStatus
 from app.models.analytics import CareerAnalytics
+from app.models.message import Conversation, Message
 
 __all__ = [
     "User", "UserRole",
@@ -18,4 +19,5 @@ __all__ = [
     "MatchHistory",
     "MentorProfile", "AvailabilitySlot", "Booking", "BookingStatus",
     "CareerAnalytics",
+    "Conversation", "Message",
 ]

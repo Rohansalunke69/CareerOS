@@ -35,6 +35,8 @@ export default function SignupPage() {
             // Role-based redirect
             if (role === 'recruiter') {
                 router.push('/recruiter');
+            } else if (role === 'mentor') {
+                router.push('/mentor');
             } else {
                 router.push('/dashboard');
             }

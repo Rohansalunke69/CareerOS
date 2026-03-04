@@ -89,3 +89,35 @@ async def my_bookings(db: DbSession, current_user: CurrentUser):
     repo = MentorRepository(db)
     bookings = await repo.get_user_bookings(current_user.id)
     return [BookingPublic.model_validate(b) for b in bookings]
+
+
+@router.get("/dashboard")
+async def mentor_dashboard(
+    db: DbSession,
+    current_user: User = Depends(require_role(UserRole.MENTOR, UserRole.ADMIN)),
+):
+    """Mentor dashboard: stats + recent bookings."""
+    repo = MentorRepository(db)
+    profile = await repo.get_profile_by_user(current_user.id)
+    if not profile:
+        return {"stats": {"total_sessions": 0, "total_earnings": 0, "rating": 0, "pending_sessions": 0, "total_bookings": 0}, "recent_bookings": []}
+
+    stats = await repo.get_mentor_stats(profile)
+    bookings = await repo.get_mentor_bookings(profile.id)
+    recent = [BookingPublic.model_validate(b) for b in bookings[:10]]
+    return {"stats": stats, "recent_bookings": recent}
+
+
+@router.get("/bookings/mentor", response_model=list[BookingPublic])
+async def mentor_bookings(
+    db: DbSession,
+    current_user: User = Depends(require_role(UserRole.MENTOR, UserRole.ADMIN)),
+):
+    """All bookings where the current user is the mentor."""
+    repo = MentorRepository(db)
+    profile = await repo.get_profile_by_user(current_user.id)
+    if not profile:
+        return []
+    bookings = await repo.get_mentor_bookings(profile.id)
+    return [BookingPublic.model_validate(b) for b in bookings]
+

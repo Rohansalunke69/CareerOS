@@ -9,9 +9,10 @@ export default function RecruiterJobsPage() {
     const [loading, setLoading] = useState(true);
     const [showCreate, setShowCreate] = useState(false);
     const [creating, setCreating] = useState(false);
+    const [createError, setCreateError] = useState(null);
     const [newJob, setNewJob] = useState({
-        title: '', company: '', location: '', job_type: 'full_time',
-        experience_level: 'mid', description: '', salary_min: '', salary_max: '',
+        title: '', company: '', location: '', job_type: 'Full-time',
+        experience_level: '3-5', description: '', salary_min: '', salary_max: '',
         required_skills: '',
     });
 
@@ -38,6 +39,7 @@ export default function RecruiterJobsPage() {
     async function handleCreate(e) {
         e.preventDefault();
         setCreating(true);
+        setCreateError(null);
         try {
             const payload = {
                 title: newJob.title,
@@ -54,9 +56,11 @@ export default function RecruiterJobsPage() {
             };
             await api.createJob(payload);
             setShowCreate(false);
-            setNewJob({ title: '', company: '', location: '', job_type: 'full_time', experience_level: 'mid', description: '', salary_min: '', salary_max: '', required_skills: '' });
+            setNewJob({ title: '', company: '', location: '', job_type: 'Full-time', experience_level: '3-5', description: '', salary_min: '', salary_max: '', required_skills: '' });
             loadJobs();
-        } catch { }
+        } catch (err) {
+            setCreateError(err.message || 'Failed to create job. Please try again.');
+        }
         setCreating(false);
     }
 
@@ -90,19 +94,22 @@ export default function RecruiterJobsPage() {
                             <div className="input-group">
                                 <label className="input-label">Job Type</label>
                                 <select className="rj-input" value={newJob.job_type} onChange={e => setNewJob({ ...newJob, job_type: e.target.value })}>
-                                    <option value="full_time">Full Time</option>
-                                    <option value="part_time">Part Time</option>
-                                    <option value="contract">Contract</option>
-                                    <option value="internship">Internship</option>
+                                    <option value="Full-time">Full Time</option>
+                                    <option value="Part-time">Part Time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Remote">Remote</option>
+                                    <option value="Hybrid">Hybrid</option>
                                 </select>
                             </div>
                             <div className="input-group">
                                 <label className="input-label">Experience Level</label>
                                 <select className="rj-input" value={newJob.experience_level} onChange={e => setNewJob({ ...newJob, experience_level: e.target.value })}>
-                                    <option value="entry">Entry Level</option>
-                                    <option value="mid">Mid Level</option>
-                                    <option value="senior">Senior</option>
-                                    <option value="lead">Lead / Principal</option>
+                                    <option value="0-1">Intern (0-1 yrs)</option>
+                                    <option value="1-3">Junior (1-3 yrs)</option>
+                                    <option value="3-5">Mid (3-5 yrs)</option>
+                                    <option value="5-8">Senior (5-8 yrs)</option>
+                                    <option value="8+">Lead / Principal (8+ yrs)</option>
                                 </select>
                             </div>
                             <div className="input-group">
@@ -122,6 +129,9 @@ export default function RecruiterJobsPage() {
                             <label className="input-label">Job Description</label>
                             <textarea className="rj-textarea" rows={4} placeholder="Describe the role, responsibilities, and requirements…" value={newJob.description} onChange={e => setNewJob({ ...newJob, description: e.target.value })} />
                         </div>
+                        {createError && (
+                            <div style={{ color: 'var(--danger-500)', marginTop: 'var(--space-2)', fontSize: 'var(--text-sm)' }}>{createError}</div>
+                        )}
                         <button type="submit" className="btn btn-primary" style={{ marginTop: 'var(--space-4)' }} disabled={creating}>
                             {creating ? 'Creating…' : 'Create Job Posting'}
                         </button>

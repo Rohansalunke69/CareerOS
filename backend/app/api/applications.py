@@ -19,10 +19,25 @@ async def apply_to_job(data: ApplyRequest, db: DbSession, current_user: CurrentU
     return await service.apply(current_user.id, data)
 
 
-@router.get("/me", response_model=list[ApplicationPublic])
+@router.get("/me")
 async def my_applications(db: DbSession, current_user: CurrentUser):
     service = ApplicationService(db)
-    return await service.get_user_applications(current_user.id)
+    apps = await service.get_user_applications(current_user.id)
+
+    # Enrich with job title and company for display
+    from app.models.job import Job
+    from sqlalchemy import select
+    results = []
+    for app in apps:
+        job_result = await db.execute(
+            select(Job).where(Job.id == app.job_id)
+        )
+        job = job_result.scalar_one_or_none()
+        app_dict = app.model_dump()
+        app_dict["job_title"] = job.title if job else f"Job #{app.job_id}"
+        app_dict["job_company"] = job.company if job else ""
+        results.append(app_dict)
+    return results
 
 
 @router.patch("/{application_id}/status", response_model=ApplicationPublic)

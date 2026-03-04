@@ -9,14 +9,12 @@ const navSections = [
         label: 'OVERVIEW',
         items: [
             { icon: 'grid', label: 'Dashboard', href: '/dashboard' },
-            { icon: 'bar-chart-2', label: 'Insights', href: '/dashboard/insights' },
         ],
     },
     {
         label: 'CAREER TOOLS',
         items: [
             { icon: 'file-text', label: 'Resume AI', href: '/dashboard/resume' },
-            { icon: 'zap', label: 'Skill Gap', href: '/dashboard/skills', badge: 'New' },
             { icon: 'briefcase', label: 'Job Matches', href: '/dashboard/jobs', badge: '12' },
             { icon: 'map', label: 'Career Path', href: '/dashboard/career-path' },
         ],

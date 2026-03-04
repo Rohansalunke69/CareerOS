@@ -5,8 +5,8 @@ import api from '../../lib/api';
 import Header from '../../components/Header';
 import './applications.css';
 
-const statusColors = { Applied: 'info', Screening: 'warning', Interview: 'primary', Offer: 'success', Rejected: 'danger' };
-const statusSteps = ['Applied', 'Screening', 'Interview', 'Offer'];
+const statusColors = { applied: 'info', screening: 'warning', interview: 'primary', offered: 'success', rejected: 'danger' };
+const statusSteps = ['applied', 'screening', 'interview', 'offered'];
 
 function formatDate(dateStr) {
     return new Date(dateStr).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -24,10 +24,10 @@ export default function ApplicationsPage() {
             .finally(() => setLoading(false));
     }, []);
 
-    const interviewCount = applications.filter(a => a.status === 'Interview').length;
-    const offerCount = applications.filter(a => a.status === 'Offer').length;
+    const interviewCount = applications.filter(a => a.status === 'interview').length;
+    const offerCount = applications.filter(a => a.status === 'offered').length;
     const successRate = applications.length > 0
-        ? Math.round(applications.filter(a => a.status !== 'Rejected').length / applications.length * 100)
+        ? Math.round(applications.filter(a => a.status !== 'rejected').length / applications.length * 100)
         : 0;
 
     return (
@@ -64,7 +64,7 @@ export default function ApplicationsPage() {
                         <table className="table" style={{ width: '100%' }}>
                             <thead>
                                 <tr>
-                                    <th>Job #</th>
+                                    <th>Position</th>
                                     <th>Applied</th>
                                     <th>Match</th>
                                     <th>Status</th>
@@ -75,9 +75,16 @@ export default function ApplicationsPage() {
                                 {applications.map((app) => (
                                     <tr key={app.id}>
                                         <td>
-                                            <span style={{ fontWeight: 'var(--weight-semibold)' }}>
-                                                Job #{app.job_id}
-                                            </span>
+                                            <div>
+                                                <span style={{ fontWeight: 'var(--weight-semibold)', display: 'block' }}>
+                                                    {app.job_title || `Job #${app.job_id}`}
+                                                </span>
+                                                {app.job_company && (
+                                                    <span style={{ fontSize: 'var(--text-xs)', color: 'var(--neutral-500)' }}>
+                                                        {app.job_company}
+                                                    </span>
+                                                )}
+                                            </div>
                                         </td>
                                         <td><span style={{ color: 'var(--neutral-500)', fontSize: 'var(--text-sm)' }}>{formatDate(app.created_at)}</span></td>
                                         <td>
@@ -89,12 +96,12 @@ export default function ApplicationsPage() {
                                                 <span style={{ color: 'var(--neutral-400)' }}>—</span>
                                             )}
                                         </td>
-                                        <td><span className={`badge badge-${statusColors[app.status] || 'neutral'}`}>{app.status}</span></td>
+                                        <td><span className={`badge badge-${statusColors[app.status] || 'neutral'}`}>{app.status.charAt(0).toUpperCase() + app.status.slice(1)}</span></td>
                                         <td>
                                             <div className="app-progress-track">
                                                 {statusSteps.map((step, i) => {
                                                     const currentIdx = statusSteps.indexOf(app.status);
-                                                    const isRejected = app.status === 'Rejected';
+                                                    const isRejected = app.status === 'rejected';
                                                     return (
                                                         <div key={step} className={`app-progress-dot ${i <= currentIdx && !isRejected ? 'filled' : ''} ${isRejected ? 'rejected' : ''}`} title={step}></div>
                                                     );

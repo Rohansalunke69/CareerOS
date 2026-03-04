@@ -63,3 +63,26 @@ class MentorRepository:
             select(Booking).where(Booking.user_id == user_id).order_by(desc(Booking.scheduled_at))
         )
         return list(result.scalars().all())
+
+    async def get_mentor_bookings(self, mentor_profile_id: int) -> list[Booking]:
+        """Bookings where this mentor is the provider."""
+        result = await self.db.execute(
+            select(Booking)
+            .where(Booking.mentor_id == mentor_profile_id)
+            .order_by(desc(Booking.scheduled_at))
+        )
+        return list(result.scalars().all())
+
+    async def get_mentor_stats(self, mentor_profile: MentorProfile) -> dict:
+        """Dashboard stats for a mentor."""
+        bookings = await self.get_mentor_bookings(mentor_profile.id)
+        pending = [b for b in bookings if b.status.value == "pending"]
+        completed = [b for b in bookings if b.status.value == "completed"]
+        return {
+            "total_sessions": mentor_profile.total_sessions or len(completed),
+            "total_earnings": round(mentor_profile.total_earnings or sum(b.amount - b.commission for b in completed), 2),
+            "rating": mentor_profile.rating,
+            "pending_sessions": len(pending),
+            "total_bookings": len(bookings),
+        }
+

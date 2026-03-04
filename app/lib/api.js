@@ -266,6 +266,27 @@ class ApiClient {
     getDashboard() {
         return this.get('/analytics/dashboard');
     }
+
+    // ── Messages ───────────────────────────────────────
+    getConversations() {
+        return this.get('/messages/conversations');
+    }
+
+    getMessages(conversationId) {
+        return this.get(`/messages/conversations/${conversationId}`);
+    }
+
+    sendMessage(conversationId, content) {
+        return this.post(`/messages/conversations/${conversationId}`, { content });
+    }
+
+    startConversation(participantId, message) {
+        return this.post('/messages/conversations', { participant_id: participantId, message });
+    }
+
+    markConversationRead(conversationId) {
+        return this.patch(`/messages/conversations/${conversationId}/read`);
+    }
 }
 
 // Singleton instance
