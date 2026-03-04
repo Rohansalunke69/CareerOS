@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import './sidebar.css';
 
 const navSections = [
@@ -57,6 +58,19 @@ function Icon({ name, size = 20 }) {
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        const raw = localStorage.getItem('user');
+        if (raw) {
+            try { setUser(JSON.parse(raw)); } catch { }
+        }
+    }, []);
+
+    const fullName = user?.full_name || 'User';
+    const initials = fullName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const plan = user?.role === 'admin' ? 'Admin' : user?.role === 'recruiter' ? 'Recruiter' : 'Premium';
+
 
     return (
         <aside className="sidebar">
@@ -85,14 +99,14 @@ export default function Sidebar() {
             <div className="sb-profile">
                 <div className="sb-profile-inner">
                     <div className="sb-avatar">
-                        <span className="sb-avatar-text">AM</span>
+                        <span className="sb-avatar-text">{initials}</span>
                         <span className="sb-online-dot"></span>
                     </div>
                     <div className="sb-profile-info">
-                        <span className="sb-name">Arjun Mehta</span>
+                        <span className="sb-name">{fullName}</span>
                         <span className="sb-plan">
                             <span className="sb-plan-dot"></span>
-                            Premium
+                            {plan}
                         </span>
                     </div>
                     <button className="sb-profile-chevron" aria-label="Profile menu">

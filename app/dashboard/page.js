@@ -32,28 +32,8 @@ const icons = {
     calendar: <><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>,
 };
 
-const skillData = [
-    { name: 'React', level: 90, color: '#4f5dd4' },
-    { name: 'JavaScript', level: 85, color: '#f5a623' },
-    { name: 'Node.js', level: 72, color: '#10b981' },
-    { name: 'System Design', level: 65, color: '#8b5cf6' },
-    { name: 'TypeScript', level: 78, color: '#0ea5e9' },
-];
-
-const topJobs = [
-    { id: 1, title: 'Senior Frontend Developer', company: 'TechNova', location: 'Mumbai', match: 92, salary: '₹18-24L', color: '#4f5dd4' },
-    { id: 2, title: 'Product Designer', company: 'InnovaSoft', location: 'Pune', match: 88, salary: '₹14-20L', color: '#10b981' },
-    { id: 3, title: 'Full Stack Engineer', company: 'CloudNet', location: 'Remote', match: 85, salary: '₹20-28L', color: '#f5a623' },
-    { id: 4, title: 'SDE Intern', company: 'GlobalLogic', location: 'Bengaluru', match: 79, salary: '₹40K/mo', color: '#8b5cf6' },
-];
-
-const activityLog = [
-    { action: 'Applied', detail: 'Senior Frontend Dev at TechNova', time: '2h ago', type: 'send' },
-    { action: 'Score +8', detail: 'Career score improved to 76', time: '5h ago', type: 'trending' },
-    { action: 'Matched', detail: 'Product Designer at InnovaSoft — 88%', time: '1d ago', type: 'target' },
-    { action: 'Booked', detail: 'Mentor session with Ananya Desai', time: '1d ago', type: 'calendar' },
-    { action: 'Completed', detail: 'React Advanced Patterns course', time: '2d ago', type: 'check' },
-];
+// Skill bar colors — assigned in order
+const SKILL_COLORS = ['#4f5dd4', '#f5a623', '#10b981', '#8b5cf6', '#0ea5e9', '#ef4444', '#f97316'];
 
 /* Mini sparkline chart component */
 function Sparkline({ data, width = 120, height = 32, color = 'var(--primary-500)' }) {
@@ -95,17 +75,70 @@ function Ring({ value, max = 100, size = 40, strokeWidth = 3.5, color = 'var(--p
     );
 }
 
+/* Format salary from paise/rupees to LPA string */
+function formatSalary(val) {
+    if (!val) return '—';
+    const lpa = val / 100000;
+    return `₹${lpa.toFixed(1)}L`;
+}
+
 export default function DashboardPage() {
     const hour = new Date().getHours();
     const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
 
     const [userName, setUserName] = useState('');
+    const [dash, setDash] = useState(null);       // analytics dashboard data
+    const [skills, setSkills] = useState([]);      // from resume analysis
+    const [loading, setLoading] = useState(true);
+
     useEffect(() => {
+        // Read user name from cached localStorage
         const user = api.getUser();
-        if (user && user.full_name) {
+        if (user?.full_name) {
             setUserName(user.full_name.split(' ')[0]);
         }
+
+        // Fetch real data from both endpoints in parallel
+        Promise.allSettled([
+            api.getDashboard(),
+            api.getResumeAnalysis(),
+        ]).then(([dashResult, resumeResult]) => {
+            // Analytics dashboard
+            if (dashResult.status === 'fulfilled' && dashResult.value?.dashboard) {
+                setDash(dashResult.value.dashboard);
+            }
+
+            // Skills from resume
+            if (resumeResult.status === 'fulfilled' && Array.isArray(resumeResult.value?.parsed_skills)) {
+                // Take top 5 by proficiency
+                const top5 = [...resumeResult.value.parsed_skills]
+                    .sort((a, b) => b.proficiency - a.proficiency)
+                    .slice(0, 5)
+                    .map((s, i) => ({
+                        name: s.name,
+                        level: s.proficiency,
+                        color: SKILL_COLORS[i % SKILL_COLORS.length],
+                    }));
+                setSkills(top5);
+            }
+        }).finally(() => setLoading(false));
     }, []);
+
+    // Derived values with safe fallbacks
+    const careerScore = dash ? Math.round(dash.career_score) : '—';
+    const atsScore = dash ? Math.round(dash.ats_score ?? 0) : '—';
+    const totalMatches = dash ? (dash.total_matches ?? 0) : '—';
+    const salary = dash ? formatSalary(dash.estimated_salary) : '—';
+    const marketDemand = dash?.market_demand ?? 'Loading…';
+    const demandLoc = dash?.demand_location ?? '';
+    const streakDays = dash?.streak_days ?? 0;
+    const scoreHistory = (dash?.score_history?.length > 1)
+        ? dash.score_history
+        : [10, 15, 20, 25, 22, 28, 30, 35, 32, 38, 40, careerScore === '—' ? 40 : careerScore];
+    const percentile = dash ? `Top ${Math.round(100 - dash.percentile)}%` : '—';
+
+    // Skill display — fallback to basic placeholder if no resume parsed yet
+    const skillData = skills.length > 0 ? skills : [];
 
     return (
         <>
@@ -119,33 +152,29 @@ export default function DashboardPage() {
                             <div className="b-head-left">
                                 <span className="b-label">Career Score</span>
                                 <div className="b-value-row">
-                                    <span className="b-big-number">76</span>
-                                    <span className="b-trend up">
-                                        <Icon d={icons.arrowUp} size={12} />
-                                        +8%
-                                    </span>
+                                    <span className="b-big-number">{loading ? '…' : careerScore}</span>
                                 </div>
                             </div>
                             <span className="b-period">Last 6 months</span>
                         </div>
                         <div className="b-chart-area">
-                            <Sparkline data={[42, 48, 51, 55, 58, 54, 60, 63, 68, 72, 70, 76]} width={440} height={100} />
+                            <Sparkline data={scoreHistory} width={440} height={100} />
                         </div>
                         <div className="b-score-footer">
                             <div className="b-score-stat">
-                                <span className="b-stat-val">Top 25%</span>
+                                <span className="b-stat-val">{loading ? '…' : percentile}</span>
                                 <span className="b-stat-lbl">Percentile</span>
                             </div>
                             <div className="b-score-stat">
-                                <span className="b-stat-val">82</span>
+                                <span className="b-stat-val">{loading ? '…' : atsScore}</span>
                                 <span className="b-stat-lbl">ATS Score</span>
                             </div>
                             <div className="b-score-stat">
-                                <span className="b-stat-val">12</span>
+                                <span className="b-stat-val">{loading ? '…' : totalMatches}</span>
                                 <span className="b-stat-lbl">Matches</span>
                             </div>
                             <div className="b-score-stat">
-                                <span className="b-stat-val">₹12.8L</span>
+                                <span className="b-stat-val">{loading ? '…' : salary}</span>
                                 <span className="b-stat-lbl">Est. Salary</span>
                             </div>
                         </div>
@@ -155,10 +184,14 @@ export default function DashboardPage() {
                     <div className="b-card b-skills">
                         <div className="b-head">
                             <span className="b-label">Skill Proficiency</span>
-                            <Link href="/dashboard/skills" className="b-link">View All</Link>
+                            <Link href="/dashboard/resume" className="b-link">View All</Link>
                         </div>
                         <div className="skill-rows">
-                            {skillData.map(s => (
+                            {loading ? (
+                                <div style={{ color: 'var(--neutral-400)', fontSize: 'var(--text-sm)', padding: 'var(--space-4) 0' }}>
+                                    Loading skills…
+                                </div>
+                            ) : skillData.length > 0 ? skillData.map(s => (
                                 <div key={s.name} className="skill-row">
                                     <span className="skill-name">{s.name}</span>
                                     <div className="skill-bar-track">
@@ -166,24 +199,25 @@ export default function DashboardPage() {
                                     </div>
                                     <span className="skill-pct" style={{ color: s.color }}>{s.level}%</span>
                                 </div>
-                            ))}
+                            )) : (
+                                <div style={{ color: 'var(--neutral-400)', fontSize: 'var(--text-sm)', padding: 'var(--space-4) 0' }}>
+                                    Upload your resume to see skill analysis.
+                                </div>
+                            )}
                         </div>
-                        <div className="skill-missing">
-                            <span className="skill-missing-label">Missing for 90%+ matches</span>
-                            <div className="skill-chips">
-                                {['Docker', 'AWS', 'GraphQL', 'MongoDB'].map(s => (
-                                    <span key={s} className="skill-chip">{s}</span>
-                                ))}
+                        {skillData.length > 0 && (
+                            <div className="skill-missing">
+                                <span className="skill-missing-label">View full analysis on Resume AI</span>
                             </div>
-                        </div>
+                        )}
                     </div>
 
-                    {/* Market + Salary — Compact */}
+                    {/* Market Demand */}
                     <div className="b-card b-market">
                         <span className="b-label">Market Demand</span>
                         <div className="market-main">
-                            <span className="market-status">High</span>
-                            <span className="market-loc">Mumbai & Remote</span>
+                            <span className="market-status">{loading ? '…' : marketDemand}</span>
+                            <span className="market-loc">{loading ? '' : demandLoc}</span>
                         </div>
                         <div className="market-bars">
                             {[60, 80, 50, 90, 70, 85, 95, 75, 88, 92].map((h, i) => (
@@ -192,11 +226,13 @@ export default function DashboardPage() {
                         </div>
                     </div>
 
+                    {/* Salary */}
                     <div className="b-card b-salary">
                         <span className="b-label">Estimated Salary</span>
                         <div className="salary-main">
-                            <span className="salary-num">₹12.8<span className="salary-unit">LPA</span></span>
-                            <span className="b-trend up"><Icon d={icons.arrowUp} size={12} /> +18%</span>
+                            <span className="salary-num">
+                                {loading ? '…' : salary}
+                            </span>
                         </div>
                         <div className="salary-range-vis">
                             <div className="salary-track">
@@ -215,22 +251,19 @@ export default function DashboardPage() {
                             <span className="b-label">Top Matches</span>
                             <Link href="/dashboard/jobs" className="b-link">All Jobs</Link>
                         </div>
-                        <div className="job-list">
-                            {topJobs.map(job => (
-                                <div key={job.id} className="job-row">
-                                    <div className="job-logo" style={{ color: job.color, background: `${job.color}12` }}>
-                                        {job.company[0]}
-                                    </div>
-                                    <div className="job-info">
-                                        <span className="job-title">{job.title}</span>
-                                        <span className="job-meta">{job.company} · {job.location} · {job.salary}</span>
-                                    </div>
-                                    <div className="job-match-ring">
-                                        <Ring value={job.match} size={38} strokeWidth={3} color={job.match >= 90 ? '#10b981' : job.match >= 80 ? '#4f5dd4' : '#f5a623'} />
-                                        <span className="job-match-num">{job.match}%</span>
-                                    </div>
-                                </div>
-                            ))}
+                        <div className="job-list" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', alignItems: 'center', justifyContent: 'center', minHeight: 120 }}>
+                            {loading ? (
+                                <span style={{ color: 'var(--neutral-400)', fontSize: 'var(--text-sm)' }}>Loading matches…</span>
+                            ) : totalMatches > 0 ? (
+                                <span style={{ color: 'var(--neutral-500)', fontSize: 'var(--text-sm)', textAlign: 'center' }}>
+                                    You have <strong>{totalMatches}</strong> job match{totalMatches !== 1 ? 'es' : ''}.{' '}
+                                    <Link href="/dashboard/jobs" className="b-link">View them →</Link>
+                                </span>
+                            ) : (
+                                <span style={{ color: 'var(--neutral-400)', fontSize: 'var(--text-sm)', textAlign: 'center' }}>
+                                    No matches yet. <Link href="/dashboard/resume" className="b-link">Upload your resume</Link> to get matched.
+                                </span>
+                            )}
                         </div>
                     </div>
 
@@ -240,18 +273,32 @@ export default function DashboardPage() {
                             <span className="b-label">Activity Log</span>
                         </div>
                         <div className="act-log">
-                            {activityLog.map((a, i) => (
-                                <div key={i} className="act-row">
-                                    <div className="act-icon-wrap">
-                                        <Icon d={icons[a.type]} size={14} />
-                                    </div>
-                                    <div className="act-content">
-                                        <span className="act-action">{a.action}</span>
-                                        <span className="act-detail">{a.detail}</span>
-                                    </div>
-                                    <span className="act-time">{a.time}</span>
+                            <div className="act-row">
+                                <div className="act-icon-wrap"><Icon d={icons.fileText} size={14} /></div>
+                                <div className="act-content">
+                                    <span className="act-action">Resume Parsed</span>
+                                    <span className="act-detail">
+                                        {atsScore !== '—' ? `ATS Score: ${atsScore} / 100` : 'Upload your resume to get started'}
+                                    </span>
                                 </div>
-                            ))}
+                                <span className="act-time">Today</span>
+                            </div>
+                            <div className="act-row">
+                                <div className="act-icon-wrap"><Icon d={icons.target} size={14} /></div>
+                                <div className="act-content">
+                                    <span className="act-action">Score Computed</span>
+                                    <span className="act-detail">Career score: {careerScore === '—' ? '—' : careerScore} / 100</span>
+                                </div>
+                                <span className="act-time">Today</span>
+                            </div>
+                            <div className="act-row">
+                                <div className="act-icon-wrap"><Icon d={icons.zap} size={14} /></div>
+                                <div className="act-content">
+                                    <span className="act-action">Skills Extracted</span>
+                                    <span className="act-detail">{skills.length > 0 ? `${skills.length}+ skills found in your resume` : 'Upload resume to extract skills'}</span>
+                                </div>
+                                <span className="act-time">Today</span>
+                            </div>
                         </div>
                     </div>
 
@@ -282,9 +329,8 @@ export default function DashboardPage() {
                         </div>
                         <div className="upcoming-list">
                             {[
-                                { title: 'Mentor Session', sub: 'Ananya Desai', time: 'Today, 7:00 PM', urgent: true },
-                                { title: 'Mock Interview', sub: 'System Design', time: 'Tomorrow, 10 AM', urgent: false },
-                                { title: 'TechNova Interview', sub: 'Technical R1', time: 'Mar 7, 3 PM', urgent: false },
+                                { title: 'Mentor Session', sub: 'Book one to get started', time: 'Not scheduled', urgent: false },
+                                { title: 'Mock Interview', sub: 'System Design', time: 'Not scheduled', urgent: false },
                             ].map((e, i) => (
                                 <div key={i} className={`up-row ${e.urgent ? 'up-urgent' : ''}`}>
                                     <div className="up-icon"><Icon d={icons.clock} size={14} /></div>
@@ -294,7 +340,7 @@ export default function DashboardPage() {
                                     </div>
                                     <div className="up-right">
                                         <span className="up-time">{e.time}</span>
-                                        <button className="btn btn-sm btn-secondary">{e.urgent ? 'Join' : 'Prep'}</button>
+                                        <Link href="/dashboard/mentors" className="btn btn-sm btn-secondary">Book</Link>
                                     </div>
                                 </div>
                             ))}
@@ -306,14 +352,17 @@ export default function DashboardPage() {
                         <span className="b-label">Career Streak</span>
                         <div className="streak-grid">
                             {Array.from({ length: 28 }, (_, i) => {
-                                const intensity = i < 5 ? 1 : i < 10 ? 2 : i < 14 ? 3 : i < 18 ? 4 : 0;
+                                const intensity = i < streakDays && streakDays > 0
+                                    ? Math.min(Math.floor((i / streakDays) * 4) + 1, 4)
+                                    : 0;
                                 return <div key={i} className={`streak-cell si-${intensity}`}></div>;
                             })}
                         </div>
                         <div className="streak-stats">
-                            <span className="streak-num">18<span className="streak-lbl"> day streak</span></span>
+                            <span className="streak-num">{streakDays}<span className="streak-lbl"> day streak</span></span>
                         </div>
                     </div>
+
                 </div>
             </div>
         </>

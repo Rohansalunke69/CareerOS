@@ -60,13 +60,17 @@ class ResumeService:
             is_active=True,
         )
 
-        # Dispatch background parsing task
-        try:
-            from app.tasks.resume_tasks import parse_resume_task
-            parse_resume_task.delay(resume.id)
-        except Exception:
-            # If Celery broker is not available, parse synchronously (dev mode)
+        # In dev mode, parse synchronously (no Celery worker needed).
+        # In production, dispatch to background Celery worker.
+        if settings.DEBUG:
             await self._parse_synchronously(resume)
+        else:
+            try:
+                from app.tasks.resume_tasks import parse_resume_task
+                parse_resume_task.delay(resume.id)
+            except Exception:
+                # Celery broker unavailable — fallback to sync
+                await self._parse_synchronously(resume)
 
         return ResumeUploadResponse(
             id=resume.id,
@@ -119,5 +123,6 @@ class ResumeService:
                 section_scores=result["section_scores"],
                 improvements=result["improvements"],
             )
-        except Exception:
+        except Exception as e:
+            print(f"[ResumeService] Sync parsing failed for resume {resume.id}: {e}")
             await self.repo.update(resume, status=ResumeStatus.FAILED)
