@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.mentor import MentorProfile, AvailabilitySlot, Booking
 
@@ -30,7 +31,11 @@ class MentorRepository:
 
     async def list_verified(self, limit: int = 20) -> list[MentorProfile]:
         result = await self.db.execute(
-            select(MentorProfile).where(MentorProfile.is_verified == True).order_by(desc(MentorProfile.rating)).limit(limit)
+            select(MentorProfile)
+            .options(selectinload(MentorProfile.user))
+            .where(MentorProfile.is_verified == True)
+            .order_by(desc(MentorProfile.rating))
+            .limit(limit)
         )
         return list(result.scalars().all())
 

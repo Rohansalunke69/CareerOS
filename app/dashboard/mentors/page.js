@@ -1,58 +1,71 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import api from '../../lib/api';
 import Header from '../../components/Header';
 import './mentors.css';
 
-const mentors = [
-    {
-        id: 1, name: 'Ananya Desai', title: 'Staff Engineer at Google',
-        expertise: ['System Design', 'DSA', 'Career Strategy'], rating: 4.9, reviews: 127,
-        price: 2500, sessions: 340, avatar: 'AD', color: '#4f5dd4',
-        bio: 'Ex-Amazon, 12+ years in tech. Helped 200+ engineers crack FAANG interviews.',
-        available: true, languages: ['English', 'Hindi'],
-    },
-    {
-        id: 2, name: 'Vikram Patel', title: 'CTO at FinTech Startup',
-        expertise: ['Backend', 'Architecture', 'Startups'], rating: 4.8, reviews: 89,
-        price: 3000, sessions: 210, avatar: 'VP', color: '#10b981',
-        bio: 'Built systems handling 10M+ transactions. Passionate about mentoring the next gen.',
-        available: true, languages: ['English', 'Gujarati'],
-    },
-    {
-        id: 3, name: 'Shreya Iyer', title: 'Senior PM at Microsoft',
-        expertise: ['Product Management', 'UX', 'Career Switch'], rating: 4.9, reviews: 156,
-        price: 2000, sessions: 420, avatar: 'SI', color: '#f5a623',
-        bio: 'Transitioned from engineering to PM. Now helping others make the same leap.',
-        available: false, languages: ['English', 'Tamil'],
-    },
-    {
-        id: 4, name: 'Rohit Agarwal', title: 'ML Lead at DeepMind',
-        expertise: ['Machine Learning', 'Python', 'Research'], rating: 4.7, reviews: 64,
-        price: 3500, sessions: 130, avatar: 'RA', color: '#8b5cf6',
-        bio: 'PhD from IIT Delhi. Published 15+ papers. Making AI accessible to everyone.',
-        available: true, languages: ['English', 'Hindi'],
-    },
-    {
-        id: 5, name: 'Kavita Nair', title: 'Design Lead at Swiggy',
-        expertise: ['UI/UX Design', 'Figma', 'Portfolio Review'], rating: 4.8, reviews: 98,
-        price: 1800, sessions: 275, avatar: 'KN', color: '#ef4444',
-        bio: '8+ years in design. Specializes in product design for Indian market.',
-        available: true, languages: ['English', 'Malayalam'],
-    },
-    {
-        id: 6, name: 'Arjun Reddy', title: 'DevOps Architect at AWS',
-        expertise: ['DevOps', 'Cloud', 'Kubernetes'], rating: 4.6, reviews: 45,
-        price: 2800, sessions: 95, avatar: 'AR', color: '#0ea5e9',
-        bio: 'AWS certified expert. Helped 50+ startups build scalable infrastructure.',
-        available: true, languages: ['English', 'Telugu'],
-    },
-];
+const BRAND_COLORS = ['#4f5dd4', '#10b981', '#f5a623', '#8b5cf6', '#ef4444', '#0ea5e9', '#f97316'];
 
 const expertiseFilters = ['All', 'Frontend', 'Backend', 'System Design', 'ML/AI', 'DevOps', 'Product', 'Design'];
 
 export default function MentorsPage() {
+    const [mentors, setMentors] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [activeFilter, setActiveFilter] = useState('All');
     const [selectedMentor, setSelectedMentor] = useState(null);
+    const [bookingNotes, setBookingNotes] = useState('');
+    const [bookingDate, setBookingDate] = useState('');
+    const [booking, setBooking] = useState(false);
+    const [bookingMsg, setBookingMsg] = useState(null);
+
+    useEffect(() => {
+        api.getMentors()
+            .then((data) => {
+                const mapped = (Array.isArray(data) ? data : []).map((m, i) => ({
+                    id: m.id,
+                    name: m.user_name || `Mentor #${m.id}`,
+                    title: m.headline || '',
+                    expertise: m.expertise || [],
+                    rating: m.rating ?? 0,
+                    sessions: m.total_sessions ?? 0,
+                    price: m.hourly_rate ?? 0,
+                    currency: m.currency || 'INR',
+                    avatar: (m.user_name || '??').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+                    color: BRAND_COLORS[i % BRAND_COLORS.length],
+                    available: true, // API doesn't return availability, assume available if listed
+                    verified: m.is_verified,
+                }));
+                setMentors(mapped);
+            })
+            .catch((err) => setError(err.message))
+            .finally(() => setLoading(false));
+    }, []);
+
+    // Client-side filter
+    const filtered = activeFilter === 'All'
+        ? mentors
+        : mentors.filter(m => m.expertise.some(e => e.toLowerCase().includes(activeFilter.toLowerCase())));
+
+    async function handleBook() {
+        if (!selectedMentor || !bookingDate) return;
+        setBooking(true);
+        setBookingMsg(null);
+        try {
+            await api.bookMentor(selectedMentor.id, bookingDate, 30, bookingNotes);
+            setBookingMsg('✅ Booking confirmed!');
+            setTimeout(() => {
+                setSelectedMentor(null);
+                setBookingMsg(null);
+                setBookingNotes('');
+                setBookingDate('');
+            }, 1500);
+        } catch (err) {
+            setBookingMsg(`❌ ${err.message}`);
+        } finally {
+            setBooking(false);
+        }
+    }
 
     return (
         <>
@@ -73,58 +86,78 @@ export default function MentorsPage() {
                     </div>
                 </div>
 
+                {/* Loading */}
+                {loading && (
+                    <div style={{ textAlign: 'center', padding: 'var(--space-12)', color: 'var(--neutral-400)' }}>
+                        Loading mentors…
+                    </div>
+                )}
+
+                {/* Error */}
+                {!loading && error && (
+                    <div style={{ textAlign: 'center', padding: 'var(--space-12)', color: 'var(--danger-500)' }}>
+                        {error}
+                    </div>
+                )}
+
+                {/* Empty */}
+                {!loading && !error && filtered.length === 0 && (
+                    <div style={{ textAlign: 'center', padding: 'var(--space-12)', color: 'var(--neutral-400)' }}>
+                        {mentors.length === 0 ? 'No mentors available yet. Check back later!' : 'No mentors match the selected filter.'}
+                    </div>
+                )}
+
                 {/* Mentor Grid */}
-                <div className="mentors-grid">
-                    {mentors.map((mentor, i) => (
-                        <div key={mentor.id} className={`mentor-card card card-elevated animate-slide-up stagger-${i + 1}`}>
-                            <div className="mentor-card-top">
-                                <div className="mentor-avatar" style={{ background: `linear-gradient(135deg, ${mentor.color}30, ${mentor.color}10)`, color: mentor.color }}>
-                                    {mentor.avatar}
+                {!loading && !error && filtered.length > 0 && (
+                    <div className="mentors-grid">
+                        {filtered.map((mentor, i) => (
+                            <div key={mentor.id} className={`mentor-card card card-elevated animate-slide-up stagger-${i + 1}`}>
+                                <div className="mentor-card-top">
+                                    <div className="mentor-avatar" style={{ background: `linear-gradient(135deg, ${mentor.color}30, ${mentor.color}10)`, color: mentor.color }}>
+                                        {mentor.avatar}
+                                    </div>
+                                    {mentor.verified && (
+                                        <div className="mentor-status online">Verified</div>
+                                    )}
                                 </div>
-                                <div className={`mentor-status ${mentor.available ? 'online' : 'offline'}`}>
-                                    {mentor.available ? 'Available' : 'Busy'}
+
+                                <h3 className="mentor-name">{mentor.name}</h3>
+                                <p className="mentor-title">{mentor.title}</p>
+
+                                <div className="mentor-tags">
+                                    {mentor.expertise.slice(0, 3).map((e) => (
+                                        <span key={e} className="badge badge-primary">{e}</span>
+                                    ))}
+                                    {mentor.expertise.length > 3 && <span className="badge badge-neutral">+{mentor.expertise.length - 3}</span>}
+                                </div>
+
+                                <div className="mentor-stats-row">
+                                    <div className="mentor-stat">
+                                        <span className="mentor-stat-icon">⭐</span>
+                                        <span className="mentor-stat-value">{mentor.rating.toFixed(1)}</span>
+                                    </div>
+                                    <div className="mentor-stat">
+                                        <span className="mentor-stat-value">{mentor.sessions}</span>
+                                        <span className="mentor-stat-label">sessions</span>
+                                    </div>
+                                </div>
+
+                                <div className="mentor-card-footer">
+                                    <div className="mentor-price">
+                                        <span className="price-value">₹{mentor.price.toLocaleString()}</span>
+                                        <span className="price-unit">/hour</span>
+                                    </div>
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={() => { setSelectedMentor(mentor); setBookingMsg(null); setBookingNotes(''); setBookingDate(''); }}
+                                    >
+                                        Book Session
+                                    </button>
                                 </div>
                             </div>
-
-                            <h3 className="mentor-name">{mentor.name}</h3>
-                            <p className="mentor-title">{mentor.title}</p>
-
-                            <div className="mentor-tags">
-                                {mentor.expertise.map((e) => (
-                                    <span key={e} className="badge badge-primary">{e}</span>
-                                ))}
-                            </div>
-
-                            <p className="mentor-bio">{mentor.bio}</p>
-
-                            <div className="mentor-stats-row">
-                                <div className="mentor-stat">
-                                    <span className="mentor-stat-icon">⭐</span>
-                                    <span className="mentor-stat-value">{mentor.rating}</span>
-                                    <span className="mentor-stat-label">({mentor.reviews})</span>
-                                </div>
-                                <div className="mentor-stat">
-                                    <span className="mentor-stat-value">{mentor.sessions}</span>
-                                    <span className="mentor-stat-label">sessions</span>
-                                </div>
-                            </div>
-
-                            <div className="mentor-card-footer">
-                                <div className="mentor-price">
-                                    <span className="price-value">₹{mentor.price.toLocaleString()}</span>
-                                    <span className="price-unit">/hour</span>
-                                </div>
-                                <button
-                                    className={`btn ${mentor.available ? 'btn-primary' : 'btn-secondary'}`}
-                                    disabled={!mentor.available}
-                                    onClick={() => setSelectedMentor(mentor)}
-                                >
-                                    {mentor.available ? 'Book Session' : 'Unavailable'}
-                                </button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                        ))}
+                    </div>
+                )}
 
                 {/* Booking Modal */}
                 {selectedMentor && (
@@ -146,37 +179,45 @@ export default function MentorsPage() {
                             </div>
 
                             <div className="booking-section">
-                                <label className="input-label">Select Topic</label>
-                                <select className="input" style={{ width: '100%', padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }}>
-                                    <option>Career Strategy & Planning</option>
-                                    <option>Technical Mock Interview</option>
-                                    <option>Resume & Portfolio Review</option>
-                                    <option>Skill Development Guidance</option>
-                                    <option>Salary Negotiation Tips</option>
-                                </select>
-                            </div>
-
-                            <div className="booking-section">
                                 <label className="input-label">Select Date & Time</label>
-                                <div className="booking-slots">
-                                    {['Today 6PM', 'Tomorrow 10AM', 'Tomorrow 3PM', 'Mar 5 11AM', 'Mar 5 5PM'].map((slot) => (
-                                        <button key={slot} className="slot-btn">{slot}</button>
-                                    ))}
-                                </div>
+                                <input
+                                    type="datetime-local"
+                                    className="input"
+                                    style={{ width: '100%', padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }}
+                                    value={bookingDate}
+                                    onChange={(e) => setBookingDate(e.target.value)}
+                                />
                             </div>
 
                             <div className="booking-section">
                                 <label className="input-label">Additional Notes (Optional)</label>
-                                <textarea className="input" rows="3" placeholder="Tell the mentor what you'd like to discuss..." style={{ width: '100%', padding: 'var(--space-3) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)', resize: 'vertical' }}></textarea>
+                                <textarea
+                                    className="input" rows="3"
+                                    placeholder="Tell the mentor what you'd like to discuss..."
+                                    style={{ width: '100%', padding: 'var(--space-3) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)', resize: 'vertical' }}
+                                    value={bookingNotes}
+                                    onChange={(e) => setBookingNotes(e.target.value)}
+                                ></textarea>
                             </div>
 
                             <div className="booking-total">
-                                <span>Session Fee</span>
-                                <span className="booking-price">₹{selectedMentor.price.toLocaleString()}</span>
+                                <span>Session Fee (30 min)</span>
+                                <span className="booking-price">₹{Math.round(selectedMentor.price / 2).toLocaleString()}</span>
                             </div>
 
-                            <button className="btn btn-accent btn-lg" style={{ width: '100%' }}>
-                                Confirm Booking — ₹{selectedMentor.price.toLocaleString()}
+                            {bookingMsg && (
+                                <div style={{ textAlign: 'center', padding: 'var(--space-2)', fontSize: 'var(--text-sm)' }}>
+                                    {bookingMsg}
+                                </div>
+                            )}
+
+                            <button
+                                className="btn btn-accent btn-lg"
+                                style={{ width: '100%' }}
+                                disabled={!bookingDate || booking}
+                                onClick={handleBook}
+                            >
+                                {booking ? 'Booking…' : `Confirm Booking — ₹${Math.round(selectedMentor.price / 2).toLocaleString()}`}
                             </button>
                         </div>
                     </div>
@@ -185,3 +226,4 @@ export default function MentorsPage() {
         </>
     );
 }
+

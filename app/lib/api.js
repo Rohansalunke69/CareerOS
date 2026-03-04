@@ -230,6 +230,38 @@ class ApiClient {
         return this.get('/mentors/bookings/me');
     }
 
+    // ── Recruiter ──────────────────────────────────────
+    getRecruiterJobs() {
+        return this.get('/jobs/recruiter/me');
+    }
+
+    getRecruiterStats() {
+        return this.get('/jobs/recruiter/stats');
+    }
+
+    createJob(data) {
+        return this.post('/jobs', data);
+    }
+
+    updateJob(jobId, data) {
+        return this.patch(`/jobs/${jobId}`, data);
+    }
+
+    toggleJobActive(jobId, isActive) {
+        return this.patch(`/jobs/${jobId}`, { is_active: isActive });
+    }
+
+    getJobApplications(jobId) {
+        return this.get(`/applications/job/${jobId}`);
+    }
+
+    updateApplicationStatus(applicationId, status, recruiterNotes = '') {
+        return this.patch(`/applications/${applicationId}/status`, {
+            status,
+            recruiter_notes: recruiterNotes,
+        });
+    }
+
     // ── Analytics ───────────────────────────────────────
     getDashboard() {
         return this.get('/analytics/dashboard');

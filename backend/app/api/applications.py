@@ -36,11 +36,26 @@ async def update_application_status(
     return await service.update_status(application_id, current_user.id, data)
 
 
-@router.get("/job/{job_id}", response_model=list[ApplicationPublic])
+@router.get("/job/{job_id}")
 async def get_job_applications(
     job_id: int,
     db: DbSession,
     current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
 ):
     service = ApplicationService(db)
-    return await service.get_job_applications(job_id, current_user.id)
+    apps = await service.get_job_applications(job_id, current_user.id)
+
+    # Enrich with applicant info for the recruiter UI
+    from app.models.user import User as UserModel
+    from sqlalchemy import select
+    results = []
+    for app in apps:
+        user_result = await db.execute(
+            select(UserModel).where(UserModel.id == app.user_id)
+        )
+        user = user_result.scalar_one_or_none()
+        app_dict = app.model_dump()
+        app_dict["applicant_name"] = user.full_name if user else f"Applicant #{app.user_id}"
+        app_dict["applicant_email"] = user.email if user else ""
+        results.append(app_dict)
+    return results

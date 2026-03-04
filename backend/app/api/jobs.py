@@ -47,6 +47,55 @@ async def create_job(
     return JobPublic.model_validate(job)
 
 
+# ── Recruiter-specific endpoints (MUST be before /{job_id}) ──
+
+@router.get("/recruiter/me")
+async def recruiter_my_jobs(
+    db: DbSession,
+    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+):
+    """List all jobs posted by the current recruiter, with applicant counts."""
+    repo = JobRepository(db)
+    jobs = await repo.get_recruiter_jobs(current_user.id)
+    results = []
+    for j in jobs:
+        applicant_count = len(j.applications) if j.applications else 0
+        results.append({
+            **JobPublic.model_validate(j).model_dump(),
+            "applicant_count": applicant_count,
+        })
+    return results
+
+
+@router.get("/recruiter/stats")
+async def recruiter_stats(
+    db: DbSession,
+    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+):
+    """Aggregated recruitment stats for the current recruiter."""
+    repo = JobRepository(db)
+    jobs = await repo.get_recruiter_jobs(current_user.id)
+
+    total_jobs = len(jobs)
+    active_jobs = sum(1 for j in jobs if j.is_active)
+    total_applicants = sum(len(j.applications) for j in jobs if j.applications)
+
+    # Count interviews (applications with status == interview or offered)
+    interviews = 0
+    for j in jobs:
+        if j.applications:
+            for app in j.applications:
+                if app.status.value in ("interview", "offered"):
+                    interviews += 1
+
+    return {
+        "total_jobs": total_jobs,
+        "active_jobs": active_jobs,
+        "total_applicants": total_applicants,
+        "interviews": interviews,
+    }
+
+
 @router.get("/{job_id}", response_model=JobPublic)
 async def get_job(job_id: int, db: DbSession):
     repo = JobRepository(db)

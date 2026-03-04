@@ -9,6 +9,35 @@
     margin-bottom: var(--space-6);
 }
 
+.mentors-filters .filter-group {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+
+.mentors-filters .filter-chip {
+    padding: var(--space-1-5) var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--neutral-600);
+    background: var(--neutral-0);
+    border: 1px solid var(--neutral-200);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.mentors-filters .filter-chip:hover {
+    border-color: var(--primary-300);
+    color: var(--primary-600);
+}
+
+.mentors-filters .filter-chip.active {
+    background: var(--primary-600);
+    color: white;
+    border-color: var(--primary-600);
+}
+
 .mentors-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

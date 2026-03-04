@@ -22,7 +22,14 @@ export default function LoginPage() {
         setLoading(true);
         try {
             await api.login(email, password);
-            router.push('/dashboard');
+            // Role-based redirect
+            const raw = localStorage.getItem('user');
+            const userData = raw ? JSON.parse(raw) : {};
+            if (userData.role === 'recruiter') {
+                router.push('/recruiter');
+            } else {
+                router.push('/dashboard');
+            }
         } catch (err) {
             setError(err.message || 'Login failed. Please try again.');
         } finally {

@@ -32,7 +32,12 @@ export default function SignupPage() {
         setLoading(true);
         try {
             await api.register(email, password, fullName, roleMap[role] || 'user');
-            router.push('/dashboard');
+            // Role-based redirect
+            if (role === 'recruiter') {
+                router.push('/recruiter');
+            } else {
+                router.push('/dashboard');
+            }
         } catch (err) {
             setError(err.message || 'Registration failed. Please try again.');
         } finally {
