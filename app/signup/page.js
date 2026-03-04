@@ -1,11 +1,44 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import api from '../lib/api';
 import '../login/auth.css';
 import './signup.css';
 
 export default function SignupPage() {
+    const router = useRouter();
     const [role, setRole] = useState('seeker');
+    const [fullName, setFullName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    // Map frontend role keys to backend role values
+    const roleMap = { seeker: 'user', recruiter: 'recruiter', mentor: 'mentor' };
+
+    const handleSignup = async (e) => {
+        e.preventDefault();
+        setError('');
+        if (!fullName || !email || !password) {
+            setError('Please fill in all fields.');
+            return;
+        }
+        if (password.length < 8) {
+            setError('Password must be at least 8 characters.');
+            return;
+        }
+        setLoading(true);
+        try {
+            await api.register(email, password, fullName, roleMap[role] || 'user');
+            router.push('/dashboard');
+        } catch (err) {
+            setError(err.message || 'Registration failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div className="auth-page">
@@ -65,22 +98,27 @@ export default function SignupPage() {
 
                     <div className="auth-divider"><span>or</span></div>
 
-                    <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
+                    <form className="auth-form" onSubmit={handleSignup}>
+                        {error && (
+                            <div style={{ padding: 'var(--space-3) var(--space-4)', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 'var(--radius-md)', color: '#dc2626', fontSize: 'var(--text-sm)', marginBottom: 'var(--space-2)' }}>
+                                {error}
+                            </div>
+                        )}
                         <div className="input-group">
                             <label className="input-label">Full Name</label>
-                            <input type="text" className="input" placeholder="Arjun Mehta" style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
+                            <input type="text" className="input" placeholder="Arjun Mehta" value={fullName} onChange={(e) => setFullName(e.target.value)} style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
                         </div>
                         <div className="input-group">
                             <label className="input-label">Email</label>
-                            <input type="email" className="input" placeholder="arjun@example.com" style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
+                            <input type="email" className="input" placeholder="arjun@example.com" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
                         </div>
                         <div className="input-group">
                             <label className="input-label">Password</label>
-                            <input type="password" className="input" placeholder="Create a strong password" style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
+                            <input type="password" className="input" placeholder="Create a strong password" value={password} onChange={(e) => setPassword(e.target.value)} style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
                         </div>
-                        <Link href="/dashboard" className="btn btn-primary btn-lg" style={{ width: '100%', textAlign: 'center' }}>
-                            Create Account
-                        </Link>
+                        <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', textAlign: 'center' }} disabled={loading}>
+                            {loading ? 'Creating Account…' : 'Create Account'}
+                        </button>
                     </form>
 
                     <p className="auth-switch">

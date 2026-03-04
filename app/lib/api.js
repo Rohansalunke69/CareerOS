@@ -63,14 +63,20 @@ class ApiClient {
         }
 
         try {
-            let response = await fetch(url, { ...options, headers });
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+            let response = await fetch(url, { ...options, headers, signal: controller.signal });
+            clearTimeout(timeoutId);
 
             // Auto-refresh on 401
             if (response.status === 401 && this.getRefreshToken()) {
                 const refreshed = await this.refreshTokens();
                 if (refreshed) {
                     headers['Authorization'] = `Bearer ${this.getAccessToken()}`;
-                    response = await fetch(url, { ...options, headers });
+                    const controller2 = new AbortController();
+                    const timeoutId2 = setTimeout(() => controller2.abort(), 10000);
+                    response = await fetch(url, { ...options, headers, signal: controller2.signal });
+                    clearTimeout(timeoutId2);
                 } else {
                     this.clearTokens();
                     if (typeof window !== 'undefined') {
@@ -87,6 +93,9 @@ class ApiClient {
 
             return response.status === 204 ? null : await response.json();
         } catch (err) {
+            if (err.name === 'AbortError') {
+                throw new Error('Request timed out. Is the backend running?');
+            }
             if (err.name === 'TypeError' && err.message.includes('fetch')) {
                 throw new Error('Unable to connect to server. Is the backend running?');
             }

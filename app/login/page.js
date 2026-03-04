@@ -1,11 +1,34 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import api from '../lib/api';
 import './auth.css';
 
 export default function LoginPage() {
+    const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setError('');
+        if (!email || !password) {
+            setError('Please enter both email and password.');
+            return;
+        }
+        setLoading(true);
+        try {
+            await api.login(email, password);
+            router.push('/dashboard');
+        } catch (err) {
+            setError(err.message || 'Login failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div className="auth-page">
@@ -62,7 +85,12 @@ export default function LoginPage() {
                         <span>or</span>
                     </div>
 
-                    <form className="auth-form" onSubmit={(e) => e.preventDefault()}>
+                    <form className="auth-form" onSubmit={handleLogin}>
+                        {error && (
+                            <div style={{ padding: 'var(--space-3) var(--space-4)', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 'var(--radius-md)', color: '#dc2626', fontSize: 'var(--text-sm)', marginBottom: 'var(--space-2)' }}>
+                                {error}
+                            </div>
+                        )}
                         <div className="input-group">
                             <label className="input-label">Email</label>
                             <input type="email" className="input" placeholder="arjun@example.com" value={email} onChange={(e) => setEmail(e.target.value)} style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
@@ -74,9 +102,9 @@ export default function LoginPage() {
                             </div>
                             <input type="password" className="input" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} style={{ padding: 'var(--space-2-5) var(--space-4)', border: '1px solid var(--neutral-200)', borderRadius: 'var(--radius-md)' }} />
                         </div>
-                        <Link href="/dashboard" className="btn btn-primary btn-lg" style={{ width: '100%', textAlign: 'center' }}>
-                            Log In
-                        </Link>
+                        <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%', textAlign: 'center' }} disabled={loading}>
+                            {loading ? 'Logging in…' : 'Log In'}
+                        </button>
                     </form>
 
                     <p className="auth-switch">

@@ -1,5 +1,7 @@
 'use client';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import api from '../lib/api';
 import Header from '../components/Header';
 import './dashboard.css';
 
@@ -97,9 +99,17 @@ export default function DashboardPage() {
     const hour = new Date().getHours();
     const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
 
+    const [userName, setUserName] = useState('');
+    useEffect(() => {
+        const user = api.getUser();
+        if (user && user.full_name) {
+            setUserName(user.full_name.split(' ')[0]);
+        }
+    }, []);
+
     return (
         <>
-            <Header title={`${greeting}, Arjun`} subtitle="Your Career Intelligence Dashboard" />
+            <Header title={`${greeting}, ${userName || 'there'}`} subtitle="Your Career Intelligence Dashboard" />
             <div className="dash">
                 <div className="bento animate-slide-up">
 
