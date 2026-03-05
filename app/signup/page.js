@@ -8,15 +8,11 @@ import './signup.css';
 
 export default function SignupPage() {
     const router = useRouter();
-    const [role, setRole] = useState('seeker');
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-
-    // Map frontend role keys to backend role values
-    const roleMap = { seeker: 'user', recruiter: 'recruiter', mentor: 'mentor' };
 
     const handleSignup = async (e) => {
         e.preventDefault();
@@ -31,15 +27,8 @@ export default function SignupPage() {
         }
         setLoading(true);
         try {
-            await api.register(email, password, fullName, roleMap[role] || 'user');
-            // Role-based redirect
-            if (role === 'recruiter') {
-                router.push('/recruiter');
-            } else if (role === 'mentor') {
-                router.push('/mentor');
-            } else {
-                router.push('/dashboard');
-            }
+            await api.register(email, password, fullName);
+            router.push('/dashboard');
         } catch (err) {
             setError(err.message || 'Registration failed. Please try again.');
         } finally {
@@ -72,26 +61,7 @@ export default function SignupPage() {
             <div className="auth-right">
                 <div className="auth-form-wrapper">
                     <h2 className="auth-title">Create your account</h2>
-                    <p className="auth-subtitle">Choose your role to get started</p>
-
-                    {/* Role Selection */}
-                    <div className="role-selector">
-                        {[
-                            { key: 'seeker', icon: '👤', label: 'Job Seeker', desc: 'Find jobs & grow career' },
-                            { key: 'recruiter', icon: '🏢', label: 'Recruiter', desc: 'Hire top talent' },
-                            { key: 'mentor', icon: '👨‍🏫', label: 'Mentor', desc: 'Guide & earn' },
-                        ].map((r) => (
-                            <button
-                                key={r.key}
-                                className={`role-card ${role === r.key ? 'active' : ''}`}
-                                onClick={() => setRole(r.key)}
-                            >
-                                <span className="role-icon">{r.icon}</span>
-                                <span className="role-label">{r.label}</span>
-                                <span className="role-desc">{r.desc}</span>
-                            </button>
-                        ))}
-                    </div>
+                    <p className="auth-subtitle">Join CareerOS — you can activate recruiter or mentor mode later</p>
 
                     <button className="btn btn-secondary btn-lg auth-google-btn" style={{ marginTop: 'var(--space-6)' }}>
                         <svg width="20" height="20" viewBox="0 0 24 24">

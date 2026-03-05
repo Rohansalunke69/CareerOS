@@ -62,6 +62,7 @@ def create_app() -> FastAPI:
     from app.api.messages import router as messages_router
     from app.api.feed import router as feed_router
     from app.api.profile import router as profile_router
+    from app.api.roles import router as roles_router
 
     prefix = settings.API_PREFIX
     app.include_router(auth_router, prefix=prefix)
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
     app.include_router(messages_router, prefix=prefix)
     app.include_router(feed_router, prefix=prefix)
     app.include_router(profile_router, prefix=prefix)
+    app.include_router(roles_router, prefix=prefix)
 
     # Health check
     @app.get("/health", tags=["System"])

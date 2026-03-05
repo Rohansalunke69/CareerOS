@@ -6,7 +6,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import CurrentUser, DbSession, require_role
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.schemas.application import ApplicationPublic, ApplicationStatusUpdate, ApplyRequest
 from app.services.application_service import ApplicationService
 
@@ -45,7 +45,7 @@ async def update_application_status(
     application_id: int,
     data: ApplicationStatusUpdate,
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("recruiter", "admin")),
 ):
     service = ApplicationService(db)
     return await service.update_status(application_id, current_user.id, data)
@@ -55,7 +55,7 @@ async def update_application_status(
 async def get_job_applications(
     job_id: int,
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("recruiter", "admin")),
 ):
     service = ApplicationService(db)
     apps = await service.get_job_applications(job_id, current_user.id)

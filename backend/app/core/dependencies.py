@@ -1,5 +1,5 @@
 """
-CareerOS Backend — FastAPI Dependencies
+CareerOS Backend — FastAPI Dependencies (Unified Role System)
 Reusable dependency injection for auth, DB, pagination.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import decode_token
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.repositories.user_repo import UserRepository
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -60,13 +60,18 @@ async def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-def require_role(*roles: UserRole):
-    """Dependency factory — restricts endpoint to specific roles."""
+def require_role(*role_names: str):
+    """Dependency factory — restricts endpoint to users with specific role flags.
+    
+    Usage: Depends(require_role("recruiter"))  or  Depends(require_role("recruiter", "admin"))
+    """
     async def _check(current_user: CurrentUser) -> User:
-        if current_user.role not in roles:
+        user_roles = set(current_user.active_roles)
+        required = set(role_names)
+        if not user_roles & required:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Role '{current_user.role.value}' not authorized for this action",
+                detail=f"Requires one of: {', '.join(role_names)}",
             )
         return current_user
     return _check

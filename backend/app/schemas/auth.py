@@ -1,5 +1,5 @@
 """
-CareerOS — Auth Schemas
+CareerOS — Auth Schemas (Unified Role System)
 """
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
     full_name: str = Field(..., min_length=2, max_length=150)
-    role: str = Field(default="user", pattern="^(user|recruiter|mentor)$")
 
 
 class LoginRequest(BaseModel):
@@ -33,7 +32,9 @@ class UserPublic(BaseModel):
     id: int
     email: str
     full_name: str
-    role: str
+    is_recruiter: bool = False
+    is_mentor: bool = False
+    is_admin: bool = False
     avatar_url: str | None = None
     location: str | None = None
     bio: str | None = None
@@ -41,6 +42,7 @@ class UserPublic(BaseModel):
     skills: list | None = None
     experience: list | None = None
     education: list | None = None
+    social_links: dict | None = None
     years_of_experience: int = 0
     is_active: bool = True
 
@@ -57,6 +59,7 @@ class UserUpdate(BaseModel):
     skills: list | None = None
     experience: list | None = None
     education: list | None = None
+    social_links: dict | None = None
     years_of_experience: int | None = None
     avatar_url: str | None = None
 

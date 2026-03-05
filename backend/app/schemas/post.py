@@ -23,7 +23,7 @@ class CreateCommentRequest(BaseModel):
 class PostAuthor(BaseModel):
     id: int
     full_name: str
-    role: str
+    roles: list = []
 
     class Config:
         from_attributes = True
@@ -34,7 +34,7 @@ class CommentPublic(BaseModel):
     post_id: int
     author_id: int
     author_name: str | None = None
-    author_role: str | None = None
+    author_role: list | None = []
     parent_id: int | None = None
     content: str
     like_count: int = 0
@@ -48,7 +48,7 @@ class PostPublic(BaseModel):
     id: int
     author_id: int
     author_name: str | None = None
-    author_role: str | None = None
+    author_role: list | None = []
     content: str
     post_type: str = "text"
     category: str = "general"

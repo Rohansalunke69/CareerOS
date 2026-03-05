@@ -20,7 +20,7 @@ export default function RecruiterLayout({ children }) {
         if (raw) {
             try {
                 const user = JSON.parse(raw);
-                if (user.role !== 'recruiter' && user.role !== 'admin') {
+                if (!user.is_recruiter && !user.is_admin) {
                     router.replace('/dashboard');
                     return;
                 }

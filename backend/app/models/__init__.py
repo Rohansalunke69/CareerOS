@@ -11,6 +11,8 @@ from app.models.mentor import MentorProfile, AvailabilitySlot, Booking, BookingS
 from app.models.analytics import CareerAnalytics
 from app.models.message import Conversation, Message
 from app.models.post import Post, PostLike, Comment, PostSave, Follow
+from app.models.interview import Interview, InterviewStatus
+from app.models.notification import Notification
 
 __all__ = [
     "User", "UserRole",
@@ -22,5 +24,6 @@ __all__ = [
     "CareerAnalytics",
     "Conversation", "Message",
     "Post", "PostLike", "Comment", "PostSave", "Follow",
+    "Interview", "InterviewStatus",
+    "Notification",
 ]
-

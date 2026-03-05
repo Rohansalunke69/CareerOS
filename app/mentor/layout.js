@@ -19,7 +19,7 @@ export default function MentorLayout({ children }) {
         if (raw) {
             try {
                 const user = JSON.parse(raw);
-                if (user.role !== 'mentor' && user.role !== 'admin') {
+                if (!user.is_mentor && !user.is_admin) {
                     router.replace('/dashboard');
                     return;
                 }

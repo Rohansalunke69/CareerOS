@@ -146,12 +146,11 @@ class ApiClient {
         return data;
     }
 
-    async register(email, password, fullName, role = 'user') {
+    async register(email, password, fullName) {
         const data = await this.post('/auth/register', {
             email,
             password,
             full_name: fullName,
-            role,
         });
         this.setTokens(data.access_token, data.refresh_token);
         this.setUser(data.user);
@@ -328,6 +327,53 @@ class ApiClient {
 
     updateProfile(data) {
         return this.patch('/auth/me', data);
+    }
+
+    // ── Roles ──────────────────────────────────────────
+    getMyRoles() {
+        return this.get('/roles/my-roles');
+    }
+
+    activateRecruiter() {
+        return this.post('/roles/activate-recruiter');
+    }
+
+    deactivateRecruiter() {
+        return this.post('/roles/deactivate-recruiter');
+    }
+
+    activateMentor() {
+        return this.post('/roles/activate-mentor');
+    }
+
+    deactivateMentor() {
+        return this.post('/roles/deactivate-mentor');
+    }
+
+    // ── Notifications ──────────────────────────────────
+    getNotifications(limit = 20) {
+        return this.get(`/notifications?limit=${limit}`);
+    }
+
+    markNotificationRead(notificationId) {
+        return this.patch(`/notifications/${notificationId}/read`);
+    }
+
+    markAllNotificationsRead() {
+        return this.post('/notifications/read-all');
+    }
+
+    getUnreadNotificationCount() {
+        return this.get('/notifications/unread-count');
+    }
+
+    // ── Mentor Dashboard ──────────────────────────────
+    getMentorDashboard() {
+        return this.get('/mentors/dashboard');
+    }
+
+    getMentorBookings() {
+        return this.get('/mentors/bookings/mentor');
     }
 }
 

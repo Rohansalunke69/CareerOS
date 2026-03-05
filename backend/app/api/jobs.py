@@ -6,7 +6,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query
 
 from app.core.dependencies import CurrentUser, DbSession, require_role
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.repositories.job_repo import JobRepository
 from app.schemas.job import JobCreate, JobFilter, JobMatchResult, JobPublic, JobUpdate
 from app.services.matching_service import MatchingService
@@ -40,7 +40,7 @@ async def list_jobs(
 async def create_job(
     data: JobCreate,
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("recruiter", "admin")),
 ):
     repo = JobRepository(db)
     job = await repo.create(recruiter_id=current_user.id, **data.model_dump())
@@ -52,7 +52,7 @@ async def create_job(
 @router.get("/recruiter/me")
 async def recruiter_my_jobs(
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("recruiter", "admin")),
 ):
     """List all jobs posted by the current recruiter, with applicant counts."""
     repo = JobRepository(db)
@@ -70,7 +70,7 @@ async def recruiter_my_jobs(
 @router.get("/recruiter/stats")
 async def recruiter_stats(
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("recruiter", "admin")),
 ):
     """Aggregated recruitment stats for the current recruiter."""
     repo = JobRepository(db)
@@ -111,7 +111,7 @@ async def update_job(
     job_id: int,
     data: JobUpdate,
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.RECRUITER, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("recruiter", "admin")),
 ):
     repo = JobRepository(db)
     job = await repo.get_by_id(job_id)

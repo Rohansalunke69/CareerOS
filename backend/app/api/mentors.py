@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends
 
 from app.core.dependencies import CurrentUser, DbSession, require_role
 from app.core.exceptions import BadRequestException, NotFoundException
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.repositories.mentor_repo import MentorRepository
 from app.schemas.mentor import (
     AvailabilitySlotCreate,
@@ -36,7 +36,7 @@ async def list_mentors(db: DbSession):
 async def create_mentor_profile(
     data: MentorProfileCreate,
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.MENTOR, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("mentor", "admin")),
 ):
     repo = MentorRepository(db)
     existing = await repo.get_profile_by_user(current_user.id)
@@ -51,7 +51,7 @@ async def create_mentor_profile(
 async def add_availability_slot(
     data: AvailabilitySlotCreate,
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.MENTOR, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("mentor", "admin")),
 ):
     repo = MentorRepository(db)
     profile = await repo.get_profile_by_user(current_user.id)
@@ -94,7 +94,7 @@ async def my_bookings(db: DbSession, current_user: CurrentUser):
 @router.get("/dashboard")
 async def mentor_dashboard(
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.MENTOR, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("mentor", "admin")),
 ):
     """Mentor dashboard: stats + recent bookings."""
     repo = MentorRepository(db)
@@ -111,7 +111,7 @@ async def mentor_dashboard(
 @router.get("/bookings/mentor", response_model=list[BookingPublic])
 async def mentor_bookings(
     db: DbSession,
-    current_user: User = Depends(require_role(UserRole.MENTOR, UserRole.ADMIN)),
+    current_user: User = Depends(require_role("mentor", "admin")),
 ):
     """All bookings where the current user is the mentor."""
     repo = MentorRepository(db)

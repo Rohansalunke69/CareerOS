@@ -13,8 +13,9 @@ from app.models import *  # noqa: F403
 
 
 async def seed():
-    # Create tables
+    # Drop and recreate all tables (dev only — migration in production)
     async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
 
     async with async_session_factory() as db:
@@ -23,7 +24,6 @@ async def seed():
             email="arjun@example.com",
             hashed_password=hash_password("password123"),
             full_name="Arjun Mehta",
-            role=UserRole.USER,
             location="Mumbai",
             years_of_experience=3,
             bio="Frontend developer passionate about building great user experiences.",
@@ -32,14 +32,14 @@ async def seed():
             email="recruiter@technova.com",
             hashed_password=hash_password("password123"),
             full_name="Priya Sharma",
-            role=UserRole.RECRUITER,
+            is_recruiter=True,
             location="Mumbai",
         )
         mentor_user = User(
             email="mentor@example.com",
             hashed_password=hash_password("password123"),
             full_name="Ananya Desai",
-            role=UserRole.MENTOR,
+            is_mentor=True,
             location="Bengaluru",
             years_of_experience=8,
         )
@@ -47,7 +47,7 @@ async def seed():
             email="admin@careeros.ai",
             hashed_password=hash_password("admin1234"),
             full_name="Admin User",
-            role=UserRole.ADMIN,
+            is_admin=True,
         )
         db.add_all([user, recruiter, mentor_user, admin])
         await db.flush()
@@ -100,7 +100,7 @@ async def seed():
         from app.models.message import Conversation, Message
         from datetime import timedelta
 
-        now = analytics.created_at or user.created_at
+        now = analytics.computed_at or user.created_at
 
         # Conversation 1: Arjun ↔ Priya (Recruiter)
         conv1 = Conversation(

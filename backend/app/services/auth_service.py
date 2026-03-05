@@ -1,5 +1,5 @@
 """
-CareerOS — Auth Service
+CareerOS — Auth Service (Unified Role System)
 Handles registration, login, token refresh.
 """
 from __future__ import annotations
@@ -8,7 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import BadRequestException, DuplicateException, NotFoundException
 from app.core.security import create_access_token, create_refresh_token, decode_token, hash_password, verify_password
-from app.models.user import UserRole
 from app.repositories.user_repo import UserRepository
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserPublic
 
@@ -22,13 +21,10 @@ class AuthService:
         if existing:
             raise DuplicateException("User with this email")
 
-        role = UserRole(data.role) if data.role in [r.value for r in UserRole] else UserRole.USER
-
         user = await self.repo.create(
             email=data.email,
             hashed_password=hash_password(data.password),
             full_name=data.full_name,
-            role=role,
         )
 
         return self._build_tokens(user)
@@ -65,7 +61,10 @@ class AuthService:
     def _build_tokens(user) -> TokenResponse:
         access = create_access_token(
             subject=user.id,
-            extra_claims={"role": user.role.value, "name": user.full_name},
+            extra_claims={
+                "roles": user.active_roles,
+                "name": user.full_name,
+            },
         )
         refresh = create_refresh_token(subject=user.id)
 
